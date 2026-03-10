@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>بطاقة المفاجأة 🎉</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap');
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Body ── */
+body {
+  font-family: 'Tajawal', 'Arial', sans-serif;
+  min-height: 100vh;
+  background: linear-gradient(160deg, #12003a 0%, #2b006b 40%, #001040 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ── Fixed bg twinkle stars ── */
+#bgStars {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.bstar {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  animation: btwinkle var(--d) ease-in-out infinite var(--dl);
+}
+@keyframes btwinkle {
+  0%,100% { opacity: .15; transform: scale(.6); }
+  50%      { opacity: .9;  transform: scale(1.3); }
+}
+
+/* ── Overlay canvases ── */
+#confettiCanvas {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 300;
+}
+#starsOverlay {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 250;
+  overflow: hidden;
+}
+.fstar {
+  position: absolute;
+  animation: flystar var(--d) ease-out forwards var(--dl);
+  opacity: 0;
+}
+@keyframes flystar {
+  0%   { opacity:0; transform:translate(0,0) scale(0) rotate(0deg); }
+  20%  { opacity:1; transform:translate(var(--x1),var(--y1)) scale(1.3) rotate(90deg); }
+  70%  { opacity:.8; transform:translate(var(--x2),var(--y2)) scale(.9) rotate(220deg); }
+  100% { opacity:0; transform:translate(var(--x3),var(--y3)) scale(.3) rotate(360deg); }
+}
+
+/* ── Screens ── */
+.screen { position: relative; z-index: 10; width: 100%; max-width: 540px;
+          padding: 20px 16px; display: flex; flex-direction: column;
+          align-items: center; gap: 18px; }
+.screen.hidden { display: none !important; }
+
+/* ── Card ── */
+.card {
+  background: rgba(255,255,255,.07);
+  border: 2px solid rgba(255,255,255,.14);
+  border-radius: 30px;
+  padding: 30px 24px 26px;
+  width: 100%;
+  display: flex; flex-direction: column; align-items: center; gap: 20px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 50px rgba(0,0,0,.55);
+}
+
+/* ── Hero emoji ── */
+.hero {
+  font-size: clamp(4.5rem, 15vw, 7rem);
+  line-height: 1;
+  filter: drop-shadow(0 0 18px rgba(255,220,0,.75));
+  animation: heroFloat 2.5s ease-in-out infinite;
+}
+@keyframes heroFloat {
+  0%,100% { transform: translateY(0) rotate(-5deg); }
+  50%      { transform: translateY(-16px) rotate(5deg); }
+}
+
+/* ── Title ── */
+.title {
+  font-size: clamp(1.15rem, 4.2vw, 1.65rem);
+  font-weight: 900;
+  color: #FFE44E;
+  text-align: center;
+  line-height: 1.6;
+  text-shadow: 0 2px 14px rgba(255,200,0,.45);
+}
+
+/* ── Input ── */
+#studentNameInput {
+  width: 100%;
+  padding: 15px 20px;
+  font-size: clamp(1.05rem, 3.8vw, 1.35rem);
+  font-family: 'Tajawal','Arial',sans-serif;
+  font-weight: 700;
+  text-align: center;
+  direction: rtl;
+  border: 3px solid #FFD700;
+  border-radius: 50px;
+  background: rgba(255,255,255,.1);
+  color: #fff;
+  outline: none;
+  transition: border-color .25s, box-shadow .25s, transform .2s;
+}
+#studentNameInput::placeholder { color: rgba(255,215,0,.45); }
+#studentNameInput:focus {
+  border-color: #FF6BFF;
+  box-shadow: 0 0 0 4px rgba(255,107,255,.28);
+  transform: scale(1.02);
+}
+
+/* ── Gender radio group ── */
+.gender-group {
+  display: flex;
+  gap: 18px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.gender-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  background: rgba(255,255,255,.1);
+  border: 3px solid rgba(255,215,0,.45);
+  border-radius: 50px;
+  padding: 12px 28px;
+  font-size: clamp(1.1rem, 4vw, 1.4rem);
+  font-weight: 900;
+  color: #fff;
+  transition: background .2s, border-color .2s, transform .15s;
+  user-select: none;
+}
+.gender-label:hover { background: rgba(255,215,0,.18); transform: scale(1.04); }
+.gender-label input[type="radio"] { display: none; }
+.gender-label.selected {
+  background: linear-gradient(135deg, #FFD700 0%, #FF8C00 100%);
+  border-color: #FFD700;
+  color: #1a003a;
+  box-shadow: 0 4px 20px rgba(255,180,0,.5);
+}
+.gender-icon { font-size: 1.5em; line-height: 1; }
+
+/* ── Start button ── */
+#startBtn {
+  padding: 16px 48px;
+  font-size: clamp(1.1rem, 4vw, 1.5rem);
+  font-family: 'Tajawal','Arial',sans-serif;
+  font-weight: 900;
+  color: #1a003a;
+  background: linear-gradient(135deg, #FFD700 0%, #FF8C00 100%);
+  border: none; border-radius: 50px;
+  cursor: pointer;
+  box-shadow: 0 6px 30px rgba(255,180,0,.55);
+  animation: btnPulse 2s ease-in-out infinite;
+  transition: transform .15s;
+  position: relative; overflow: hidden;
+}
+#startBtn::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.25),transparent);
+  border-radius:50px; pointer-events:none;
+}
+@keyframes btnPulse {
+  0%,100% { box-shadow: 0 6px 30px rgba(255,180,0,.55); }
+  50%      { box-shadow: 0 6px 44px rgba(255,180,0,.9); transform: scale(1.04); }
+}
+#startBtn:hover { transform: scale(1.08); animation: none; box-shadow: 0 8px 38px rgba(255,180,0,.75); }
+#startBtn:active { transform: scale(.95); }
+
+/* ── SCREEN 2 ── */
+.scratch-hint {
+  font-size: clamp(1rem, 3.5vw, 1.35rem);
+  font-weight: 900;
+  color: #FFD700;
+  text-align: center;
+  animation: hintPulse 1.6s ease-in-out infinite;
+  text-shadow: 0 0 12px rgba(255,215,0,.5);
+}
+@keyframes hintPulse {
+  0%,100%{ opacity:1; }
+  50%    { opacity:.5; }
+}
+
+/* Scratch wrapper */
+.scratch-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 3px solid rgba(255,215,0,.4);
+  box-shadow: 0 0 40px rgba(255,215,0,.2), 0 14px 44px rgba(0,0,0,.5);
+  touch-action: none;
+}
+
+/* Reveal layer */
+#revealDiv {
+  background: linear-gradient(135deg, #0c0035 0%, #180060 50%, #0c0035 100%);
+  padding: 26px 18px 22px;
+  min-height: 255px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 12px; text-align: center;
+}
+
+.trophy {
+  font-size: clamp(3.8rem, 14vw, 6.5rem);
+  line-height: 1;
+  filter: drop-shadow(0 0 22px rgba(255,215,0,.85));
+  animation: trophyBob 2s ease-in-out infinite;
+  transition: filter .4s;
+}
+.trophy.glow {
+  filter: drop-shadow(0 0 40px #FFD700) drop-shadow(0 0 70px #FF8C00);
+}
+@keyframes trophyBob {
+  0%,100%{ transform: scale(1) rotate(-4deg); }
+  50%    { transform: scale(1.13) rotate(4deg); }
+}
+
+#praiseMsg {
+  font-size: clamp(.92rem, 3vw, 1.12rem);
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.85;
+  direction: rtl;
+}
+#praiseMsg .nm  { color:#FFD700; font-weight:900; font-size:1.18em; }
+#praiseMsg .ic  { color:#FFD700; }
+
+/* Scratch canvas */
+#scratchCanvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  cursor: crosshair;
+  border-radius: 20px;
+}
+
+/* Progress bar */
+.prog-wrap {
+  width: 100%;
+  height: 13px;
+  background: rgba(255,255,255,.1);
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255,215,0,.25);
+}
+#progFill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #7C3AED, #EC4899, #FFD700);
+  border-radius: 20px;
+  transition: width .15s ease;
+}
+
+/* Download button */
+#downloadBtn {
+  padding: 14px 40px;
+  font-size: clamp(1rem, 3.5vw, 1.3rem);
+  font-family: 'Tajawal','Arial',sans-serif;
+  font-weight: 900;
+  color: #fff;
+  background: linear-gradient(135deg, #7C3AED 0%, #EC4899 100%);
+  border: none; border-radius: 50px;
+  cursor: pointer;
+  box-shadow: 0 6px 28px rgba(124,58,237,.45);
+  display: none;
+  transition: transform .2s, box-shadow .2s;
+  position: relative; overflow: hidden;
+}
+#downloadBtn::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.2),transparent);
+  border-radius:50px; pointer-events:none;
+}
+#downloadBtn.show {
+  display: inline-block;
+  animation: popIn .45s cubic-bezier(.34,1.56,.64,1);
+}
+#downloadBtn:hover { transform: scale(1.07); box-shadow: 0 8px 36px rgba(124,58,237,.65); }
+#downloadBtn:active { transform: scale(.95); }
+@keyframes popIn { from{transform:scale(0);opacity:0;} to{transform:scale(1);opacity:1;} }
+
+/* Shake for validation */
+@keyframes shake {
+  0%,100%{transform:translateX(0)}
+  20%,60%{transform:translateX(-9px)}
+  40%,80%{transform:translateX(9px)}
+}
+.shake { animation: shake .35s ease; }
+</style>
+</head>
+<body>
+
+<!-- Background stars -->
+<div id="bgStars"></div>
+
+<!-- Overlay layers -->
+<canvas id="confettiCanvas"></canvas>
+<div id="starsOverlay"></div>
+
+<!-- ═══════════ SCREEN 1 – Student Info ═══════════ -->
+<div class="screen" id="screen1">
+  <div class="card">
+
+    <div class="hero">🦸</div>
+
+    <p class="title">
+      مرحبًا يا بطل / يا بطلة!<br>
+      اكتب اسمك واختر ثم اكتشف المفاجأة!
+    </p>
+
+    <!-- Name input -->
+    <input
+      type="text"
+      id="studentNameInput"
+      placeholder="اكتب اسمك هنا"
+      maxlength="30"
+      autocomplete="off"
+    />
+
+    <!-- Gender selection -->
+    <div class="gender-group" id="genderGroup">
+      <label class="gender-label" id="labelBoy">
+        <input type="radio" name="gender" value="boy" id="genderBoy" />
+        <span class="gender-icon">👦</span> ولد
+      </label>
+      <label class="gender-label" id="labelGirl">
+        <input type="radio" name="gender" value="girl" id="genderGirl" />
+        <span class="gender-icon">👧</span> بنت
+      </label>
+    </div>
+
+    <button id="startBtn">✨ ابدأ المفاجأة ✨</button>
+
+  </div>
+</div>
+
+<!-- ═══════════ SCREEN 2 – Scratch Card ═══════════ -->
+<div class="screen hidden" id="screen2">
+  <div class="card">
+
+    <p class="scratch-hint" id="scratchHint">👆 اقشط الشاشة لتكشف المفاجأة! 👆</p>
+
+    <div class="scratch-wrap" id="scratchWrap">
+      <!-- Reveal content -->
+      <div id="revealDiv">
+        <div class="trophy" id="trophy">🏆</div>
+        <div id="praiseMsg"></div>
+      </div>
+      <!-- Scratch canvas on top -->
+      <canvas id="scratchCanvas"></canvas>
+    </div>
+
+    <!-- Progress bar -->
+    <div class="prog-wrap"><div id="progFill"></div></div>
+
+    <!-- Download -->
+    <button id="downloadBtn">📸 تحميل البطاقة</button>
+
+  </div>
+</div>
+
+<script>
+/* =================================================================
+   BACKGROUND STARS
+   ================================================================= */
+(function () {
+  var c = document.getElementById('bgStars');
+  for (var i = 0; i < 110; i++) {
+    var s = document.createElement('div');
+    s.className = 'bstar';
+    var sz = (Math.random() * 3 + 1).toFixed(1);
+    s.style.cssText =
+      'width:' + sz + 'px;height:' + sz + 'px;' +
+      'left:' + (Math.random() * 100).toFixed(2) + '%;' +
+      'top:'  + (Math.random() * 100).toFixed(2) + '%;' +
+      '--d:'  + (Math.random() * 3 + 2).toFixed(1) + 's;' +
+      '--dl:-'+ (Math.random() * 5).toFixed(1) + 's;';
+    c.appendChild(s);
+  }
+})();
+
+/* =================================================================
+   GENDER LABEL VISUAL TOGGLE
+   ================================================================= */
+document.getElementById('genderBoy').addEventListener('change', function () {
+  document.getElementById('labelBoy').classList.add('selected');
+  document.getElementById('labelGirl').classList.remove('selected');
+});
+document.getElementById('genderGirl').addEventListener('change', function () {
+  document.getElementById('labelGirl').classList.add('selected');
+  document.getElementById('labelBoy').classList.remove('selected');
+});
+
+/* =================================================================
+   AUDIO  (Web Audio API – no external files)
+   ================================================================= */
+var _audioCtx = null;
+function audioCtx() {
+  if (!_audioCtx) {
+    try { _audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  }
+  return _audioCtx;
+}
+
+function tone(freq, type, dur, vol, delay) {
+  var ctx = audioCtx(); if (!ctx) return;
+  try {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type = type || 'sine'; o.frequency.value = freq;
+    var t = ctx.currentTime + (delay || 0);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol || 0.22, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.start(t); o.stop(t + dur + 0.06);
+  } catch (e) {}
+}
+
+function noise(delay) {
+  var ctx = audioCtx(); if (!ctx) return;
+  try {
+    var len = Math.floor(ctx.sampleRate * 0.08);
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) * 0.32;
+    var src = ctx.createBufferSource(); src.buffer = buf;
+    src.connect(ctx.destination);
+    src.start(ctx.currentTime + (delay || 0));
+  } catch (e) {}
+}
+
+function playMagic() {
+  [523, 659, 784, 1047, 1319].forEach(function (f, i) { tone(f, 'sine', 0.22, 0.2, i * 0.09); });
+}
+
+function playCelebration() {
+  [523, 659, 784, 1047, 784, 1047, 1319, 1047].forEach(function (f, i) {
+    tone(f, 'square', 0.18, 0.14, i * 0.11);
+  });
+  setTimeout(function () {
+    [1047, 1319, 1568, 2093].forEach(function (f, j) { tone(f, 'sine', 0.28, 0.17, j * 0.07); });
+  }, 500);
+  [0, 0.18, 0.34, 0.5].forEach(function (d) { noise(d); });
+}
+
+function playScratchTick() {
+  var ctx = audioCtx(); if (!ctx) return;
+  try {
+    var len = Math.floor(ctx.sampleRate * 0.038);
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.11 * (1 - i / len);
+    var src = ctx.createBufferSource(); src.buffer = buf;
+    src.connect(ctx.destination); src.start();
+  } catch (e) {}
+}
+
+/* =================================================================
+   STUDENT DATA
+   ================================================================= */
+var studentName   = '';
+var studentGender = '';
+
+/* =================================================================
+   SCREEN 1 – BUTTON LOGIC
+   ================================================================= */
+document.getElementById('startBtn').addEventListener('click', function () {
+  var nameEl   = document.getElementById('studentNameInput');
+  var rawName  = nameEl.value.trim();
+  var genderEl = document.querySelector('input[name="gender"]:checked');
+
+  /* Validate name */
+  if (!rawName) {
+    alert('من فضلك اكتب اسمك أولًا');
+    nameEl.classList.add('shake');
+    nameEl.addEventListener('animationend', function h() {
+      nameEl.classList.remove('shake');
+      nameEl.removeEventListener('animationend', h);
+    });
+    nameEl.focus();
+    return;
+  }
+
+  /* Validate gender */
+  if (!genderEl) {
+    alert('من فضلك اختر ولد أو بنت');
+    document.getElementById('genderGroup').classList.add('shake');
+    document.getElementById('genderGroup').addEventListener('animationend', function h() {
+      document.getElementById('genderGroup').classList.remove('shake');
+      document.getElementById('genderGroup').removeEventListener('animationend', h);
+    });
+    return;
+  }
+
+  /* Store safely */
+  studentName   = rawName.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  studentGender = genderEl.value; /* "boy" or "girl" */
+
+  /* Build gender-aware praise message */
+  var msg = '';
+  if (studentGender === 'boy') {
+    msg =
+      'ممتاز! أحسنت يا بطل <span class="nm">' + studentName + '</span>!' +
+      ' <span class="ic">⭐</span><br>' +
+      'أنت مشارك رائع في التعلم عن بعد.<br>' +
+      'تشارك دائمًا في جميع المهمات واللقاءات.<br>' +
+      'أنا فخورة بك! استمر يا بطل! <span class="ic">🏆</span>';
+  } else {
+    msg =
+      'ممتاز! أحسنتِ يا بطلة <span class="nm">' + studentName + '</span>!' +
+      ' <span class="ic">⭐</span><br>' +
+      'أنتِ مشاركة رائعة في التعلم عن بعد.<br>' +
+      'تشاركين دائمًا في جميع المهمات واللقاءات.<br>' +
+      'أنا فخورة بكِ! استمري يا بطلة! <span class="ic">🏆</span>';
+  }
+  document.getElementById('praiseMsg').innerHTML = msg;
+
+  /* Switch screens */
+  document.getElementById('screen1').classList.add('hidden');
+  document.getElementById('screen2').classList.remove('hidden');
+
+  playMagic();
+  setTimeout(initScratch, 80);
+});
+
+/* Enter key on input */
+document.getElementById('studentNameInput').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') document.getElementById('startBtn').click();
+});
+
+/* =================================================================
+   SCRATCH CARD
+   ================================================================= */
+function initScratch() {
+  var wrap   = document.getElementById('scratchWrap');
+  var canvas = document.getElementById('scratchCanvas');
+  var ctx    = canvas.getContext('2d');
+
+  function size() {
+    var r = wrap.getBoundingClientRect();
+    canvas.width  = Math.round(r.width);
+    canvas.height = Math.round(r.height);
+    drawLayer(ctx, canvas.width, canvas.height);
+  }
+  size();
+
+  var celebrated = false;
+  var down       = false;
+  var lx = null, ly = null;
+  var tickThrottle = false;
+
+  function drawLayer(c, w, h) {
+    var g = c.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0,   '#8c8c8c');
+    g.addColorStop(0.4, '#b4b4b4');
+    g.addColorStop(0.7, '#969696');
+    g.addColorStop(1,   '#787878');
+    c.fillStyle = g;
+    c.fillRect(0, 0, w, h);
+    /* dot pattern */
+    c.fillStyle = 'rgba(255,255,255,.09)';
+    for (var x = 0; x < w; x += 28)
+      for (var y = 0; y < h; y += 28) {
+        c.beginPath(); c.arc(x, y, 3, 0, Math.PI * 2); c.fill();
+      }
+    /* hint text */
+    var fs = Math.max(16, Math.min(w * 0.065, 28));
+    c.fillStyle = 'rgba(50,50,50,.7)';
+    c.font = 'bold ' + fs + 'px Tajawal, Arial, sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('اقشط هنا! 🎁', w / 2, h / 2);
+  }
+
+  function scratchAt(x, y) {
+    var r = Math.min(canvas.width, canvas.height) * 0.1;
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath();
+    if (lx !== null) {
+      ctx.moveTo(lx, ly); ctx.lineTo(x, y);
+      ctx.lineWidth = r * 2; ctx.lineCap = 'round'; ctx.stroke();
+    }
+    ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    lx = x; ly = y;
+
+    if (!tickThrottle) {
+      playScratchTick();
+      tickThrottle = true;
+      setTimeout(function () { tickThrottle = false; }, 65);
+    }
+    checkProgress();
+  }
+
+  function checkProgress() {
+    var data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    var clear = 0;
+    for (var i = 3; i < data.length; i += 4) if (data[i] < 128) clear++;
+    var pct = Math.min(100, (clear / (canvas.width * canvas.height)) * 100);
+    document.getElementById('progFill').style.width = pct + '%';
+    if (pct >= 60 && !celebrated) { celebrated = true; celebrate(); }
+  }
+
+  function pos(e) {
+    var r   = canvas.getBoundingClientRect();
+    var src = e.touches ? e.touches[0] : e;
+    return {
+      x: (src.clientX - r.left) * (canvas.width  / r.width),
+      y: (src.clientY - r.top)  * (canvas.height / r.height)
+    };
+  }
+
+  canvas.addEventListener('mousedown',  function (e) { down=true; lx=null; ly=null; var p=pos(e); scratchAt(p.x,p.y); });
+  canvas.addEventListener('mousemove',  function (e) { if (!down) return; var p=pos(e); scratchAt(p.x,p.y); });
+  canvas.addEventListener('mouseup',    function ()  { down=false; lx=null; ly=null; });
+  canvas.addEventListener('mouseleave', function ()  { down=false; lx=null; ly=null; });
+
+  canvas.addEventListener('touchstart', function (e) { e.preventDefault(); down=true; lx=null; ly=null; var p=pos(e); scratchAt(p.x,p.y); }, { passive:false });
+  canvas.addEventListener('touchmove',  function (e) { e.preventDefault(); if (!down) return; var p=pos(e); scratchAt(p.x,p.y); }, { passive:false });
+  canvas.addEventListener('touchend',   function ()  { down=false; lx=null; ly=null; });
+}
+
+/* =================================================================
+   CELEBRATION
+   ================================================================= */
+function celebrate() {
+  playCelebration();
+  launchConfetti();
+  launchFlyStars();
+  document.getElementById('trophy').classList.add('glow');
+  document.getElementById('scratchHint').textContent = '🎉 رائع جداً! أحسنت! 🎉';
+
+  /* Auto-clear remaining scratch layer */
+  setTimeout(function () {
+    var c = document.getElementById('scratchCanvas');
+    c.getContext('2d').clearRect(0, 0, c.width, c.height);
+    document.getElementById('progFill').style.width = '100%';
+  }, 1500);
+
+  /* Show download button */
+  setTimeout(function () {
+    document.getElementById('downloadBtn').classList.add('show');
+  }, 2000);
+}
+
+/* =================================================================
+   CONFETTI  (pure canvas)
+   ================================================================= */
+var cParts = [], cRunning = false, cRAF;
+
+function launchConfetti() {
+  var cv  = document.getElementById('confettiCanvas');
+  cv.width  = window.innerWidth;
+  cv.height = window.innerHeight;
+  var ctx = cv.getContext('2d');
+  var colors = ['#FFD700','#FF6B2B','#FF4B8B','#8B5CF6','#3B82F6','#10B981','#FDE68A','#F472B6','#60A5FA'];
+  cParts = [];
+  for (var i = 0; i < 210; i++) {
+    cParts.push({
+      x:  Math.random() * cv.width,
+      y: -15 - Math.random() * 220,
+      w:  Math.random() * 12 + 5,
+      h:  Math.random() * 6 + 3,
+      vx: (Math.random() - 0.5) * 4.5,
+      vy: Math.random() * 3.5 + 1.5,
+      rot:  Math.random() * 360,
+      rotV: (Math.random() - 0.5) * 9,
+      col: colors[Math.floor(Math.random() * colors.length)],
+      circ: Math.random() > 0.5
+    });
+  }
+  if (cRunning) cancelAnimationFrame(cRAF);
+  cRunning = true;
+  var frame = 0;
+  (function tick() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    cParts.forEach(function (p) {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.rot += p.rotV;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI / 180);
+      ctx.globalAlpha = Math.max(0, 1 - frame / 270);
+      ctx.fillStyle = p.col;
+      if (p.circ) { ctx.beginPath(); ctx.arc(0,0,p.w/2,0,Math.PI*2); ctx.fill(); }
+      else ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      ctx.restore();
+    });
+    frame++;
+    if (frame < 310) cRAF = requestAnimationFrame(tick);
+    else { ctx.clearRect(0,0,cv.width,cv.height); cRunning = false; }
+  })();
+}
+
+/* =================================================================
+   FLYING STARS
+   ================================================================= */
+function launchFlyStars() {
+  var ov = document.getElementById('starsOverlay');
+  ov.innerHTML = '';
+  var em = ['⭐','🌟','✨','💫','🎉','🎊','🥳','🏆','💛','🎈'];
+  for (var i = 0; i < 24; i++) {
+    (function (idx) {
+      var el = document.createElement('div');
+      el.className = 'fstar';
+      el.textContent = em[Math.floor(Math.random() * em.length)];
+      el.style.cssText =
+        'left:'  + (Math.random() * 100).toFixed(1) + 'vw;' +
+        'top:'   + (55 + Math.random() * 35).toFixed(1) + 'vh;' +
+        'font-size:' + (Math.random() * 1.4 + 1.1).toFixed(1) + 'rem;' +
+        '--x1:' + rnd(80) + 'px;--y1:' + rnd(-60,-20) + 'px;' +
+        '--x2:' + rnd(160) + 'px;--y2:' + rnd(-160,-60) + 'px;' +
+        '--x3:' + rnd(260) + 'px;--y3:' + rnd(-280,-120) + 'px;' +
+        '--d:'  + (Math.random() * 1.5 + 2.2).toFixed(1) + 's;' +
+        '--dl:' + (idx * 0.06).toFixed(2) + 's;';
+      ov.appendChild(el);
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 5000);
+    })(i);
+  }
+}
+function rnd(maxAbs, min) {
+  if (min === undefined) { return ((Math.random() - 0.5) * maxAbs * 2).toFixed(0) + ''; }
+  return (min + Math.random() * (maxAbs - min)).toFixed(0) + '';
+}
+
+/* =================================================================
+   DOWNLOAD  (offscreen canvas – no external library)
+   ================================================================= */
+document.getElementById('downloadBtn').addEventListener('click', function () {
+  var rv    = document.getElementById('revealDiv');
+  var rect  = rv.getBoundingClientRect();
+  var scale = 2;
+  var oc    = document.createElement('canvas');
+  oc.width  = Math.round(rect.width  * scale);
+  oc.height = Math.round(rect.height * scale);
+  var ctx   = oc.getContext('2d');
+  ctx.scale(scale, scale);
+
+  /* Background */
+  var bg = ctx.createLinearGradient(0, 0, rect.width, rect.height);
+  bg.addColorStop(0, '#0c0035'); bg.addColorStop(0.5, '#180060'); bg.addColorStop(1, '#0c0035');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, rect.width, rect.height);
+
+  /* Trophy */
+  ctx.font = Math.min(rect.width * 0.22, 78) + 'px serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('🏆', rect.width / 2, rect.height * 0.24);
+
+  /* Gold border */
+  ctx.strokeStyle = 'rgba(255,215,0,.6)'; ctx.lineWidth = 4;
+  ctx.strokeRect(3, 3, rect.width - 6, rect.height - 6);
+
+  /* Message lines */
+  var isBoy = (studentGender === 'boy');
+  var lines = isBoy
+    ? ['ممتاز! أحسنت يا بطل ' + studentName + '! ⭐',
+       'أنت مشارك رائع في التعلم عن بعد.',
+       'تشارك دائمًا في جميع المهمات واللقاءات.',
+       'أنا فخورة بك! استمر يا بطل! 🏆']
+    : ['ممتاز! أحسنتِ يا بطلة ' + studentName + '! ⭐',
+       'أنتِ مشاركة رائعة في التعلم عن بعد.',
+       'تشاركين دائمًا في جميع المهمات واللقاءات.',
+       'أنا فخورة بكِ! استمري يا بطلة! 🏆'];
+
+  var fs = Math.min(rect.width * 0.053, 19);
+  var lh = fs * 1.85;
+  var startY = rect.height * 0.46;
+  ctx.font = 'bold ' + fs + 'px Tajawal, Arial, sans-serif';
+  ctx.direction = 'rtl';
+  for (var i = 0; i < lines.length; i++) {
+    ctx.fillStyle = i === 0 ? '#FFD700' : '#ffffff';
+    ctx.fillText(lines[i], rect.width / 2, startY + i * lh);
+  }
+
+  /* Download */
+  var a = document.createElement('a');
+  var nm = (studentGender === 'boy' ? 'بطل-' : 'بطلة-') +
+           studentName.replace(/[^\u0600-\u06FF\w]/g, '_').substring(0, 18) + '.png';
+  a.download = nm;
+  a.href = oc.toDataURL('image/png');
+  a.click();
+});
+
+/* =================================================================
+   RESIZE confetti canvas
+   ================================================================= */
+window.addEventListener('resize', function () {
+  var cv = document.getElementById('confettiCanvas');
+  cv.width = window.innerWidth; cv.height = window.innerHeight;
+});
+</script>
+</body>
+</html>
